@@ -7,6 +7,7 @@
 **Roll Number:** 242729  
 **Group Number (G):** 242729 (Individual Implementation)  
 **Custom OS Name:** HashirOS (`6.6.164-G242729-HashirOS`)  
+**GitHub Repository:** https://github.com/Hashir296/OS-LAB-SEMESTER-PROJECT  
 
 ---
 
@@ -70,4 +71,4 @@ All extra advanced features were implemented, compiled with zero warnings, boote
 - **Area 4 Upgrades:** Wait-Queue Blocking Read + `O_NONBLOCK` + `-EINTR` (`tests/dev_blocking_test.c`: `5/5 PASS`), Zero-Copy `mmap()` via `vm_insert_page()` with strict bounds/permission checks, and real `read/write` vs `mmap` benchmark (`tests/dev_mmap_bench.c`: `7/7 PASS`, `30x–61.8x` speedup).
 - **Area 5 — KernelPulse Live Cockpit GUI:** Standalone PyQt5 + Matplotlib desktop monitor (`gui/kernelpulse.py`, `python3 kernelpulse.py`, `~/Desktop/KernelPulse.desktop`) featuring 7 live tabs, real-time RAM & mmap charts, and 22 genuine screenshots embedded in `HashirOS_Project_Report.pdf`.
 
-HashirOS + KernelPulse (`6.6.164-G242729-HashirOS`) fulfills every mandatory and upgraded requirement with verified live execution, clean patching against pristine Linux 6.6.164, and a verified `G242729_Linux_Project_FINAL.zip` archive.
+HashirOS + KernelPulse (`6.6.164-G242729-HashirOS`) fulfills every mandatory and upgraded requirement with verified live execution, clean patching against pristine Linux 6.6.164, a verified `G242729_Linux_Project_FINAL.zip` archive, and the complete source repository hosted at https://github.com/Hashir296/OS-LAB-SEMESTER-PROJECT.

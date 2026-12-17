@@ -33,6 +33,8 @@ OUT_PDF = PROJECT_ROOT / "HashirOS_Project_Report.pdf"
 SCREENSHOTS_DIR = PROJECT_ROOT / "screenshots"
 TEST_LOG_PATH = PROJECT_ROOT / "docs" / "test_log.txt"
 BENCH_JSON_PATH = PROJECT_ROOT / "docs" / "mmap_benchmark.json"
+REPO_URL = "https://github.com/Hashir296/OS-LAB-SEMESTER-PROJECT"
+REPO_LINK_HTML = f'<link href="{REPO_URL}" color="#1E4E8C"><u>{REPO_URL}</u></link>'
 
 
 def header_footer(canvas, doc):
@@ -47,7 +49,9 @@ def header_footer(canvas, doc):
         canvas.drawRightString(A4[0] - 18 * mm, A4[1] - 14 * mm, "M Hashir Hameed | Roll No: 242729")
 
         canvas.line(18 * mm, 14 * mm, A4[0] - 18 * mm, 14 * mm)
-        canvas.drawString(18 * mm, 9.5 * mm, "Air University Islamabad — Operating Systems Final Project")
+        canvas.setFont("Helvetica", 7.8)
+        canvas.drawString(18 * mm, 9.5 * mm, f"Air University Islamabad — OS Final Project  |  Repo: {REPO_URL}")
+        canvas.setFont("Helvetica", 8.5)
         canvas.drawRightString(A4[0] - 18 * mm, 9.5 * mm, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -151,7 +155,14 @@ def build_report():
         ["Recovery Kernel Preserved", "Ubuntu Stock 5.15.0-208-generic + v1 Custom Backup"],
         ["Development Platform", "Ubuntu 22.04.5 LTS (VMware Workstation 17 on D:)"],
         ["GUI Cockpit", "KernelPulse (Python 3 + PyQt5 + Matplotlib, 7 Live Tabs)"],
+        ["GitHub Source Repository", REPO_URL],
+        ["Git Branch & Release Tag", "main (merged from feature/hashiros-g242729) | Tag: v2.0-final"],
     ], [2.3 * inch, 4.1 * inch]))
+    story.append(Spacer(1, 0.2 * inch))
+    story.append(Paragraph(
+        f"<b>Source Code Repository:</b> {REPO_LINK_HTML}",
+        styles["CoverMeta"]
+    ))
     story.append(PageBreak())
 
     # --- 1. Abstract & Overview ---
@@ -167,7 +178,10 @@ def build_report():
         "<b>rwxp Memory Address Map (/proc/memmap_g242729)</b>, <b>Runtime Memory Limits &amp; Controlled Breach Protection</b> "
         "(ALERT_ONLY / PAUSE / TERMINATE), and bounded <b>/proc/kernel_alerts</b>; (4) /dev/group242729 (2048 B mutex buffer, "
         "IOCTLs), <b>Wait-Queue Blocking Read &amp; O_NONBLOCK</b>, <b>Zero-Copy mmap()</b> via vm_insert_page(), and a real "
-        "<b>read/write vs mmap Benchmark</b>; and (5) the <b>KernelPulse</b> live PyQt5 + Matplotlib desktop cockpit.",
+        "<b>read/write vs mmap Benchmark</b>; and (5) the <b>KernelPulse</b> live PyQt5 + Matplotlib desktop cockpit. "
+        f"All modified kernel files, the pristine-verified patch (<i>group242729.patch</i>), kernel modules, C test suites, "
+        f"automation scripts, KernelPulse GUI, screenshots, and documentation are published in the GitHub repository: "
+        f"{REPO_LINK_HTML}.",
         styles["Body"]
     ))
 
@@ -184,6 +198,11 @@ def build_report():
     story.append(Spacer(1, 6))
 
     story.append(Paragraph("3. Implementation Details (Areas 1–5)", styles["H1"]))
+    story.append(Paragraph(
+        f"Full source code for all five areas, unified kernel patch (<i>kernel_patches/group242729.patch</i>), "
+        f"Makefiles, and automation scripts are hosted at: {REPO_LINK_HTML}.",
+        styles["Body"]
+    ))
     story.append(Paragraph("3.1 Area 1 — Syscalls (454, 455, 456), Syscall Guard & Nanosecond Timer", styles["H2"]))
     story.append(Paragraph(
         "Core syscalls 454 (sys_get_proc_info), 455 (sys_get_group_info), and 456 (sys_get_target_proc_info) remain intact "
@@ -335,13 +354,21 @@ def build_report():
         styles["Body"]
     ))
 
-    story.append(Paragraph("8. Conclusion", styles["H1"]))
+    story.append(Paragraph("8. Conclusion & Submission Deliverables", styles["H1"]))
     story.append(Paragraph(
         "HashirOS + KernelPulse (Linux 6.6.164-G242729-HashirOS) delivers all four mandatory OS assignment areas alongside "
         "Syscall Guard, Nanosecond Syscall Timing, Safe Watchdog, rwxp Memory Address Mapping, Runtime Memory-Breach "
         "Protection, /proc/kernel_alerts, Wait-Queue Blocking Reads, Zero-Copy mmap() (61.8x throughput speedup in live "
         "benchmarks), and the live PyQt5 + Matplotlib KernelPulse dashboard — verified with 100% passing tests and a clean "
         "pristine-verified kernel patch.", styles["Body"]
+    ))
+    story.append(Paragraph(
+        f"<b>Official GitHub Repository:</b> {REPO_LINK_HTML}<br/>"
+        "<b>Complete 6-Item Submission Package:</b> (1) GitHub Source Repository (<i>main</i> branch + <i>v2.0-final</i> tag), "
+        "(2) <i>group242729.patch</i>, (3) Built Kernel Artifacts (<i>.config</i>, <i>bzImage-6.6.164-G242729-HashirOS</i>, "
+        "<i>schedinfo.ko</i>, <i>memstat.ko</i>, <i>group_dev.ko</i>, boot screenshots), (4) 9 C Test Programs &amp; <i>test_log.txt</i> "
+        "(12/12 PASS), (5) <i>HashirOS_Project_Report.pdf</i>, and (6) <i>HashirOS_G242729_Demo.mp4</i> (2 min 04 sec subtitled HD demo).",
+        styles["Body"]
     ))
 
     doc = SimpleDocTemplate(
