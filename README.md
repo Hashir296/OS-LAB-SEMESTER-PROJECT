@@ -167,5 +167,7 @@ make package
 - `gui/kernelpulse.py` — live 7-tab PyQt5 + Matplotlib kernel telemetry dashboard
 - `docs/` — [BUILDLOG.md](docs/BUILDLOG.md), [ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md), [PROJECT_REPORT.md](docs/PROJECT_REPORT.md), [VIVA_PREPARATION.md](docs/VIVA_PREPARATION.md), and [test_log.txt](docs/test_log.txt) (`12/12 PASS`)
 - `screenshots/` — 22 genuine live captures (terminal + all 7 KernelPulse GUI tabs)
-- [HashirOS_Project_Report.pdf](HashirOS_Project_Report.pdf) — 16-page ReportLab PDF report with embedded live screenshots
+- [HashirOS_Project_Report.pdf](HashirOS_Project_Report.pdf) — 16-page ReportLab PDF report with embedded live screenshots and clickable repository links
+- [demo/HashirOS_G242729_Demo.mp4](demo/HashirOS_G242729_Demo.mp4) — 2 min 04 sec `1280×720` HD demo recording with synchronized bottom captions & English voiceover covering Boot Verification, Areas 1–4, and all 7 KernelPulse GUI tabs
+- `scripts/viva_demo.sh` — one-command sequential Area 1–4 viva demonstration runner
 - `final_submission/G242729_Linux_Project_FINAL.zip.sha256` (SHA256 verification checksum for the local submission archive)
