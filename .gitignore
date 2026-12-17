@@ -1,0 +1,44 @@
+# Kernel source trees (keep outside repository)
+linux-*/
+*.tar.xz
+*.tar.gz
+*.iso
+
+# Kernel & module build artifacts
+*.o
+*.ko
+*.mod
+*.mod.c
+*.order
+*.symvers
+*.cmd
+.*.cmd
+.tmp_versions/
+Module.symvers
+modules.order
+
+# Compiled userspace test binaries
+tests/syscall_test
+tests/schedtest
+tests/memtest
+tests/devtest
+tests/syscall_timer_test
+tests/guard_watchdog_test
+tests/mem_guard_test
+tests/dev_blocking_test
+tests/dev_mmap_bench
+
+# Submission ZIP bundles (generated via `make package`, kept local)
+final_submission/*.zip
+*.zip
+
+# Python & capture markers
+__pycache__/
+*.pyc
+screenshots/kernelpulse/.capture_done
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*~
+*.swp
