@@ -1,0 +1,12 @@
+{
+  "ops_total": 100000,
+  "chunk_bytes": 2048,
+  "total_mb": 195.31,
+  "rw_elapsed_ms": 579.50,
+  "rw_throughput_mbps": 337.04,
+  "rw_avg_latency_ns": 5795.0,
+  "mmap_elapsed_ms": 9.38,
+  "mmap_throughput_mbps": 20829.19,
+  "mmap_avg_latency_ns": 93.8,
+  "speedup": 61.80
+}

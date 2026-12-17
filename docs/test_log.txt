@@ -1,0 +1,614 @@
+========================================================================
+HashirOS + KernelPulse Complete Live Test Execution Log
+Project    : Hashir-242729 (HashirOS)
+Student    : M Hashir Hameed (Roll No: 242729)
+Group (G)  : 242729
+Timestamp  : 2026-12-11T02:34:38+00:00
+Kernel     : Linux hashiros-dev 6.6.164-G242729-HashirOS #2 SMP PREEMPT_DYNAMIC Fri Dec 11 02:25:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+========================================================================
+
+=== TEST 0: Kernel Version, Boot Banner & New Kernel Interfaces ===
+Command : uname -r && sudo dmesg | grep -i HashirOS | head -n 12 && ls -la /proc/kernel_alerts /proc/hashiros_guard /proc/hashiros_syscall_stats
+--- Actual Output ---
+6.6.164-G242729-HashirOS
+[    0.000000] Linux version 6.6.164-G242729-HashirOS (hashir@hashiros-dev) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #2 SMP PREEMPT_DYNAMIC Fri Dec 11 02:25:15 UTC 2026
+[    0.000000] === HashirOS Custom Kernel Booted | G=242729 | Student: M Hashir Hameed | Roll No=242729 ===
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-6.6.164-G242729-HashirOS root=UUID=d016d57c-4a38-40f2-858a-53ed36a40340 ro
+[    0.088470] Kernel command line: BOOT_IMAGE=/boot/vmlinuz-6.6.164-G242729-HashirOS root=UUID=d016d57c-4a38-40f2-858a-53ed36a40340 ro
+[    1.147469] usb usb1: Manufacturer: Linux 6.6.164-G242729-HashirOS ehci_hcd
+[    1.149094] usb usb2: Manufacturer: Linux 6.6.164-G242729-HashirOS uhci_hcd
+[    1.211371] HashirOS: Syscall Guard, Watchdog & /proc/kernel_alerts initialized (G=242729)
+[    3.590389] systemd[1]: Hostname set to <hashiros-dev>.
+[   96.492014] HashirOS: registered custom module flag 0x1 (active mask=0x1)
+[   96.492032] HashirOS schedinfo: loaded (/proc/schedinfo_g242729, RR_TIMESLICE=100 ms)
+[   96.573850] HashirOS: registered custom module flag 0x2 (active mask=0x3)
+[   96.573865] HashirOS memstat v2.0: loaded (/proc/memstat_g242729 + /proc/memmap_g242729, mode=0666, threshold=96 MB)
+-rw-r--r-- 1 root root 0 Dec 11 02:34 /proc/hashiros_guard
+-r--r--r-- 1 root root 0 Dec 11 02:30 /proc/hashiros_syscall_stats
+-r--r--r-- 1 root root 0 Dec 11 02:30 /proc/kernel_alerts
+Result  : PASS
+
+=== TEST 1: System Calls (BEFORE Loading Custom Modules) ===
+Command : ./tests/syscall_test
+--- Actual Output ---
+========================================================================
+HashirOS System Call Test Suite | Project: Hashir-242729 | G=242729
+========================================================================
+
+--- [1] Testing sys_get_proc_info (NR=454) ---
+  PID        : 1589 (expected 1589)
+  TGID       : 1589
+  PPID       : 1579 (expected 1579)
+  Comm       : syscall_test
+  Nice       : 0
+  State      : 0
+  User Time  : 38436736 ns
+  Sys Time   : 3843673 ns
+  Vol CSW    : 0
+  Invol CSW  : 3
+[PASS] sys_get_proc_info returns valid calling process metadata
+
+--- [2] Testing sys_get_group_info (NR=455) ---
+  OS Name              : HashirOS
+  Student Name         : M Hashir Hameed
+  Group Number (G)     : 242729
+  Roll Number          : 242729
+  SCHED_RR Time Slice  : 100 ms
+  Memory Threshold     : 96 MB
+  Device Buffer Size   : 2048 bytes
+  Live Kernel HZ       : 250
+  Live System Uptime   : 360 seconds
+  Scheduler Module     : NOT LOADED
+  Memory Module        : NOT LOADED
+  Device Driver Module : NOT LOADED
+  Module Status Mask   : 0x0
+[PASS] sys_get_group_info returns accurate group config, live HZ, and live uptime
+
+--- [3] Testing sys_get_target_proc_info (NR=456) ---
+  Target PID (self) : 1589 (syscall_test)
+  TGID / PPID       : 1589 / 1579
+  Nice / State      : 0 / 0
+  VSZ               : 2842624 bytes (2776 KB)
+  RSS Pages         : 352 pages
+  Minor / Maj Flts  : 84 / 0
+  User / Sys Time   : 38436736 ns / 3843673 ns
+[PASS] sys_get_target_proc_info succeeds for calling PID with live VSZ/RSS
+  Target PID 1      : 1 (systemd), VSZ=166268 KB, RSS=2784 pages
+[PASS] sys_get_target_proc_info succeeds for PID 1 (init/systemd)
+
+--- [4] Testing Error Handling & Pointer Validation ---
+  get_proc_info(NULL)         -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_proc_info(NULL) returns -EINVAL
+  get_proc_info(0x1)          -> ret=-1, errno=14 (Bad address)
+[PASS] get_proc_info(bad ptr) returns -EFAULT
+  get_group_info(NULL)        -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_group_info(NULL) returns -EINVAL
+  get_group_info(0x1)         -> ret=-1, errno=14 (Bad address)
+[PASS] get_group_info(bad ptr) returns -EFAULT
+  get_target_proc_info(-5)    -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_target_proc_info(negative PID) returns -EINVAL
+  get_target_proc_info(9999999)-> ret=-1, errno=3 (No such process)
+[PASS] get_target_proc_info(nonexistent PID) returns -ESRCH
+  get_target_proc_info(0x1)   -> ret=-1, errno=14 (Bad address)
+[PASS] get_target_proc_info(bad ptr) returns -EFAULT
+
+========================================================================
+Syscall Test Summary: 11 PASSED, 0 FAILED
+========================================================================
+Result  : PASS
+
+=== Loading All Three Upgraded Custom Kernel Modules ===
+group_dev              16384  0
+memstat                16384  0
+schedinfo              12288  0
+crw-rw-rw- 1 root root 239, 0 Dec 11 02:34 /dev/group242729
+-r--r--r-- 1 root root      0 Dec 11 02:34 /proc/group242729_stats
+-rw-rw-rw- 1 root root      0 Dec 11 02:34 /proc/memmap_g242729
+-rw-rw-rw- 1 root root      0 Dec 11 02:34 /proc/memstat_g242729
+-r--r--r-- 1 root root      0 Dec 11 02:34 /proc/schedinfo_g242729
+
+=== TEST 2: System Calls (AFTER Loading Custom Modules -> Mask 0x7) ===
+Command : ./tests/syscall_test
+--- Actual Output ---
+========================================================================
+HashirOS System Call Test Suite | Project: Hashir-242729 | G=242729
+========================================================================
+
+--- [1] Testing sys_get_proc_info (NR=454) ---
+  PID        : 1600 (expected 1600)
+  TGID       : 1600
+  PPID       : 1579 (expected 1579)
+  Comm       : syscall_test
+  Nice       : 0
+  State      : 0
+  User Time  : 38347881 ns
+  Sys Time   : 3834788 ns
+  Vol CSW    : 0
+  Invol CSW  : 2
+[PASS] sys_get_proc_info returns valid calling process metadata
+
+--- [2] Testing sys_get_group_info (NR=455) ---
+  OS Name              : HashirOS
+  Student Name         : M Hashir Hameed
+  Group Number (G)     : 242729
+  Roll Number          : 242729
+  SCHED_RR Time Slice  : 100 ms
+  Memory Threshold     : 96 MB
+  Device Buffer Size   : 2048 bytes
+  Live Kernel HZ       : 250
+  Live System Uptime   : 361 seconds
+  Scheduler Module     : LOADED
+  Memory Module        : LOADED
+  Device Driver Module : LOADED
+  Module Status Mask   : 0x7
+[PASS] sys_get_group_info returns accurate group config, live HZ, and live uptime
+
+--- [3] Testing sys_get_target_proc_info (NR=456) ---
+  Target PID (self) : 1600 (syscall_test)
+  TGID / PPID       : 1600 / 1579
+  Nice / State      : 0 / 0
+  VSZ               : 2842624 bytes (2776 KB)
+  RSS Pages         : 352 pages
+  Minor / Maj Flts  : 83 / 0
+  User / Sys Time   : 38347881 ns / 3834788 ns
+[PASS] sys_get_target_proc_info succeeds for calling PID with live VSZ/RSS
+  Target PID 1      : 1 (systemd), VSZ=166268 KB, RSS=2784 pages
+[PASS] sys_get_target_proc_info succeeds for PID 1 (init/systemd)
+
+--- [4] Testing Error Handling & Pointer Validation ---
+  get_proc_info(NULL)         -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_proc_info(NULL) returns -EINVAL
+  get_proc_info(0x1)          -> ret=-1, errno=14 (Bad address)
+[PASS] get_proc_info(bad ptr) returns -EFAULT
+  get_group_info(NULL)        -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_group_info(NULL) returns -EINVAL
+  get_group_info(0x1)         -> ret=-1, errno=14 (Bad address)
+[PASS] get_group_info(bad ptr) returns -EFAULT
+  get_target_proc_info(-5)    -> ret=-1, errno=22 (Invalid argument)
+[PASS] get_target_proc_info(negative PID) returns -EINVAL
+  get_target_proc_info(9999999)-> ret=-1, errno=3 (No such process)
+[PASS] get_target_proc_info(nonexistent PID) returns -ESRCH
+  get_target_proc_info(0x1)   -> ret=-1, errno=14 (Bad address)
+[PASS] get_target_proc_info(bad ptr) returns -EFAULT
+
+========================================================================
+Syscall Test Summary: 11 PASSED, 0 FAILED
+========================================================================
+Result  : PASS
+
+=== TEST 3: Nanosecond Syscall Timer (Area 1B) ===
+Command : ./tests/syscall_timer_test
+--- Actual Output ---
+==================================================================================
+HashirOS Nanosecond Syscall Timer Test | Iterations=2000 | G=242729
+==================================================================================
+Userspace clock_gettime(CLOCK_MONOTONIC_RAW) overhead: ~90 ns/call
+
+[Userspace Round-Trip Measurements (includes syscall entry/exit + libc wrapper)]
+  NR 454 sys_get_proc_info        : avg = 4683.1 ns/call
+  NR 455 sys_get_group_info       : avg = 4199.3 ns/call
+  NR 456 sys_get_target_proc_info : avg = 5034.2 ns/call
+
+[Kernel-Side Internal Timings (/proc/hashiros_syscall_stats via ktime_get_ns)]
+========================================================================================
+HashirOS Nanosecond Syscall Timer | Clock: ktime_get_ns() | G=242729
+========================================================================================
+NR   SYSCALL                    CALLS      LAST_NS    MIN_NS     AVG_NS     MAX_NS    
+----------------------------------------------------------------------------------------
+454  sys_get_proc_info          4104       640        625        969        302420    
+455  sys_get_group_info         4104       414        359        568        373110    
+456  sys_get_target_proc_info   4108       1172       998        1453       107289    
+========================================================================================
+
+[Kernel Execution vs. Syscall Entry/Exit + Measurement Overhead Breakdown]
+  sys_get_proc_info          | Kernel=  969 ns | RoundTrip= 4683.1 ns | Entry/Exit Overhead=~3714.1 ns
+  sys_get_group_info         | Kernel=  568 ns | RoundTrip= 4199.3 ns | Entry/Exit Overhead=~3631.3 ns
+  sys_get_target_proc_info   | Kernel= 1453 ns | RoundTrip= 5034.2 ns | Entry/Exit Overhead=~3581.2 ns
+
+[PASS] Nanosecond syscall timer verified cleanly (0 hot-path printk overhead).
+Result  : PASS
+
+=== TEST 4: Syscall Guard & Safe Watchdog (Area 1A & Area 2 Extra) ===
+Command : sudo ./tests/guard_watchdog_test
+--- Actual Output ---
+==================================================================================
+HashirOS Syscall Guard & Safe Watchdog Test Suite | G=242729
+==================================================================================
+
+[PASS] Unauthorized non-root (UID 1000) write to /proc/hashiros_guard rejected (-EPERM/-EACCES)
+[PASS] Registering PID 1 (systemd) strictly rejected (-EINVAL)
+
+--- [Test 3] Syscall Guard: Explicit fork_block on registered child ---
+[PASS] Registered dedicated test child in Syscall Guard (fork_block=1)
+[PASS] Unregistered sibling process forked normally (no global fork block)
+[PASS] Registered child fork() blocked cleanly with -EPERM
+
+--- [Test 4] Safe Watchdog: Bounded child burst (threshold=3, action=BLOCK) ---
+[PASS] Armed Safe Watchdog on test child (max_forks=3/5s, action=BLOCK)
+  Bounded burst results: allowed=3 (expected 3), blocked=3 (expected 3)
+[PASS] Watchdog allowed 3 children and blocked excess 3 with -EPERM
+
+--- [Test 5] Safe Watchdog: Bounded burst with admin TERMINATE policy ---
+[PASS] Armed Safe Watchdog on test child (max_forks=2/5s, action=TERMINATE)
+  Registered workload exit status: signaled=1 signal=9
+[PASS] Watchdog cleanly terminated ONLY the registered test workload via SIGKILL
+
+--- Live /proc/kernel_alerts ---
+====================================================================================================
+HashirOS Kernel Security & Resource Alerts (/proc/kernel_alerts) | G=242729 | Total=9 (Cap=128)
+====================================================================================================
+TIMESTAMP    PID      CATEGORY         OBSERVED             THRESHOLD          ACTION            
+----------------------------------------------------------------------------------------------------
+   361.300   1605     GUARD_REG        fork_blk=1 wd=0      mem=0 MB           ALERT_ONLY        
+   361.303   1605     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.304   1605     GUARD_UNREG      removed              -                  UNREGISTERED      
+   361.305   1608     GUARD_REG        fork_blk=0 wd=3      mem=0 MB           ALERT_ONLY        
+   361.310   1608     WATCHDOG_RATE    4 forks/5s           3 forks/5s         BLOCKED           
+   361.310   1608     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.310   1608     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.311   1612     GUARD_REG        fork_blk=0 wd=2      mem=0 MB           TERMINATE         
+   361.336   1612     WATCHDOG_RATE    3 forks/5s           2 forks/5s         TERMINATED        
+====================================================================================================
+
+==================================================================================
+Syscall Guard & Watchdog Summary: 9 PASSED, 0 FAILED
+==================================================================================
+Result  : PASS
+
+=== TEST 5: Scheduler Module & schedtest (Area 2) ===
+Command : sudo ./tests/schedtest
+--- Actual Output ---
+========================================================================
+HashirOS Process Scheduler Test Suite | Project: Hashir-242729 | G=242729
+========================================================================
+  Kernel /proc/sys/kernel/sched_rr_timeslice_ms = 100 ms (Expected for G=242729: 100 ms)
+
+========================================================================
+Experiment A: SCHED_NORMAL (CFS) with Distinct Nice Values (0, 5, 15)
+  All 3 CPU-bound workers pinned to CPU 0 for 3 seconds to contend fairly
+========================================================================
+WORKER   PID        NICE       CPU_TIME(s)  CPU_SHARE  WORK_UNITS   VOL_CSW    INVOL_CSW 
+------------------------------------------------------------------------------------
+W1       1617       0          2.1986          73.27%  15952        1          204       
+W2       1618       5          0.7219          24.06%  5088         1          181       
+W3       1619       15         0.0803           2.67%  603          1          21        
+------------------------------------------------------------------------------------
+Total Measured CPU Time: 3.0008 s
+
+========================================================================
+Experiment B1: SCHED_RR with Equal RT Priorities (20, 20, 20) [100ms RR slice]
+  All 3 CPU-bound workers pinned to CPU 0 for 3 seconds to contend fairly
+========================================================================
+WORKER   PID        RT_PRIO    CPU_TIME(s)  CPU_SHARE  WORK_UNITS   VOL_CSW    INVOL_CSW 
+------------------------------------------------------------------------------------
+W1       1620       20         0.9005          31.04%  6132         1          12        
+W2       1621       20         1.0013          34.51%  7682         1          10        
+W3       1622       20         0.9995          34.45%  7243         1          11        
+------------------------------------------------------------------------------------
+Total Measured CPU Time: 2.9012 s
+
+========================================================================
+Experiment B2: SCHED_RR with Distinct RT Priorities (10, 30, 50)
+  All 3 CPU-bound workers pinned to CPU 0 for 3 seconds to contend fairly
+========================================================================
+WORKER   PID        RT_PRIO    CPU_TIME(s)  CPU_SHARE  WORK_UNITS   VOL_CSW    INVOL_CSW 
+------------------------------------------------------------------------------------
+W1       1623       10         0.0003           0.01%  0            1          1         
+W2       1624       30         0.0002           0.01%  0            1          0         
+W3       1625       50         2.8993          99.98%  22838        1          4         
+------------------------------------------------------------------------------------
+Total Measured CPU Time: 2.8998 s
+
+--- Previewing /proc/schedinfo_g242729 (first 18 lines) ---
+======================================================================================
+HashirOS Scheduler Info | Group: G=242729 | Student: M Hashir Hameed (242729)
+Configured SCHED_RR Time Slice: 100 ms (25 jiffies @ HZ=250)
+Active Filters: policy=ALL | nice=[-20 .. 19]
+======================================================================================
+PID      COMM               NICE   POLICY     NVCSW          NIVCSW         PRIO  
+--------------------------------------------------------------------------------------
+1        systemd            0      NORMAL     1405           2762           120   
+2        kthreadd           0      NORMAL     154            1              120   
+3        pool_workqueue_    0      NORMAL     5              0              120   
+4        kworker/R-rcu_g    -20    NORMAL     2              0              100   
+5        kworker/R-rcu_p    -20    NORMAL     2              0              100   
+6        kworker/R-slub_    -20    NORMAL     2              0              100   
+7        kworker/R-netns    -20    NORMAL     2              0              100   
+8        kworker/R-quota    -20    NORMAL     2              0              100   
+9        kworker/0:0        0      NORMAL     381            10             120   
+11       kworker/0:0H       -20    NORMAL     4              0              100   
+13       kworker/R-mm_pe    -20    NORMAL     2              0              100   
+Result  : PASS
+
+=== TEST 6: Non-Root memtest & 96 MB Warning (Area 3) ===
+Command : ./tests/memtest && sudo dmesg | grep 'HashirOS memstat' | tail -n 4
+--- Actual Output ---
+========================================================================
+HashirOS Memory Management Test Suite | Project: Hashir-242729 | G=242729
+  Process PID       : 1626
+  Effective UID     : 1000 (non-root user)
+  Proc Interface    : /proc/memstat_g242729 (mode 0666)
+  Group Threshold   : 96 MB
+========================================================================
+[PASS] Wrote PID 1626 to /proc/memstat_g242729 successfully (UID=1000)
+
+--- [Step 0: Baseline (0 MB allocated)] Reading /proc/memstat_g242729 ---
+  Total RAM              : 3887 MB (3981304 KB)
+  Free RAM               : 2965 MB (3036720 KB)
+  Group Memory Threshold : 96 MB (Formula: 64 + 8 * (242729 % 5))
+  Minor Page Faults      : 85
+  Major Page Faults      : 0
+  VSZ (Virtual Memory)   : 2776 KB (2 MB)
+  RSS (Resident Set)     : 1408 KB (1 MB, 352 pages)
+  VMA Count              : 23
+  Threshold Status       : WITHIN LIMIT (Threshold = 96 MB)
+
+--- [Step 1: Allocated & Touched 32 MB total] Reading /proc/memstat_g242729 ---
+  Total RAM              : 3887 MB (3981304 KB)
+  Free RAM               : 2953 MB (3024120 KB)
+  Group Memory Threshold : 96 MB (Formula: 64 + 8 * (242729 % 5))
+  Minor Page Faults      : 8278
+  Major Page Faults      : 0
+  VSZ (Virtual Memory)   : 35548 KB (34 MB)
+  RSS (Resident Set)     : 34176 KB (33 MB, 8544 pages)
+  VMA Count              : 24
+  Threshold Status       : WITHIN LIMIT (Threshold = 96 MB)
+
+--- [Step 2: Allocated & Touched 64 MB total] Reading /proc/memstat_g242729 ---
+  Total RAM              : 3887 MB (3981304 KB)
+  Free RAM               : 2921 MB (2991360 KB)
+  Group Memory Threshold : 96 MB (Formula: 64 + 8 * (242729 % 5))
+  Minor Page Faults      : 16471
+  Major Page Faults      : 0
+  VSZ (Virtual Memory)   : 68320 KB (66 MB)
+  RSS (Resident Set)     : 66944 KB (65 MB, 16736 pages)
+  VMA Count              : 24
+  Threshold Status       : WITHIN LIMIT (Threshold = 96 MB)
+
+--- [Step 3: Allocated & Touched 96 MB total] Reading /proc/memstat_g242729 ---
+  Total RAM              : 3887 MB (3981304 KB)
+  Free RAM               : 2889 MB (2958600 KB)
+  Group Memory Threshold : 96 MB (Formula: 64 + 8 * (242729 % 5))
+  Minor Page Faults      : 24664
+  Major Page Faults      : 0
+  VSZ (Virtual Memory)   : 101092 KB (98 MB)
+  RSS (Resident Set)     : 99712 KB (97 MB, 24928 pages)
+  VMA Count              : 24
+  Threshold Status       : EXCEEDED - WARNING LOGGED (Threshold = 96 MB)
+
+--- [Step 4: Allocated & Touched 128 MB total] Reading /proc/memstat_g242729 ---
+========================================================================
+HashirOS Memory Statistics | Group: G=242729 | Student: M Hashir Hameed (242729)
+========================================================================
+[System Memory]
+  Total RAM              : 3887 MB (3981304 KB)
+  Free RAM               : 2857 MB (2925840 KB)
+  Group Memory Threshold : 96 MB (Formula: 64 + 8 * (242729 % 5))
+  Selected PID           : 1626
+------------------------------------------------------------------------
+[Process Memory]
+  PID                    : 1626
+  Process Name           : memtest
+  Minor Page Faults      : 32857
+  Major Page Faults      : 0
+  Runtime Guard Limit    : Not Registered (Group Default Applies)
+  VSZ (Virtual Memory)   : 133864 KB (130 MB)
+  RSS (Resident Set)     : 132480 KB (129 MB, 33120 pages)
+  VMA Count              : 24
+  Threshold Status       : EXCEEDED - WARNING LOGGED (Threshold = 96 MB)
+------------------------------------------------------------------------
+[VMA Preview (first 12 of 24 regions — see /proc/memmap_g242729 for full map)]
+  0000559cd830e000-0000559cd830f000 r--p (4 KB)
+  0000559cd830f000-0000559cd8310000 r-xp (4 KB)
+  0000559cd8310000-0000559cd8311000 r--p (4 KB)
+  0000559cd8311000-0000559cd8312000 r--p (4 KB)
+  0000559cd8312000-0000559cd8313000 rw-p (4 KB)
+  0000559d01588000-0000559d015a9000 rw-p (132 KB)
+  00007fb9f49fc000-00007fb9fca00000 rw-p (131088 KB)
+  00007fb9fca00000-00007fb9fca28000 r--p (160 KB)
+  00007fb9fca28000-00007fb9fcbbd000 r-xp (1620 KB)
+  00007fb9fcbbd000-00007fb9fcc15000 r--p (352 KB)
+  00007fb9fcc15000-00007fb9fcc16000 ---p (4 KB)
+  00007fb9fcc16000-00007fb9fcc1a000 r--p (16 KB)
+========================================================================
+
+[PASS] Freed all test allocations cleanly.
+[INFO] Check 'dmesg | grep memstat' to verify the KERN_WARNING for exceeding 96 MB.
+[  360.624460] HashirOS memstat: unloaded (/proc/memstat_g242729 and /proc/memmap_g242729 removed)
+[  361.069450] HashirOS memstat v2.0: loaded (/proc/memstat_g242729 + /proc/memmap_g242729, mode=0666, threshold=96 MB)
+[  371.334823] HashirOS memstat [G=242729]: WARNING PID 1626 (memtest) RSS=97 MB (99712 KB) exceeded group threshold 96 MB (VSZ=98 MB, VMAs=24)
+[  371.387867] HashirOS memstat [G=242729]: WARNING PID 1626 (memtest) RSS=129 MB (132480 KB) exceeded group threshold 96 MB (VSZ=130 MB, VMAs=24)
+Result  : PASS
+
+=== TEST 7: Memory Map (rwxp), Runtime Limits, Breach Protection & /proc/kernel_alerts (Area 3 A-D) ===
+Command : sudo ./tests/mem_guard_test
+--- Actual Output ---
+==================================================================================
+HashirOS Memory Map, Runtime Limit & Breach Protection Test Suite | G=242729
+==================================================================================
+
+--- [A] Testing /proc/memmap_g242729 (rwxp format + mapping types) ---
+[PASS] Selected own PID in /proc/memmap_g242729
+==================================================================================================
+HashirOS Process Memory Address Map (/proc/memmap_g242729) | PID=1632 (mem_guard_test) | G=242729
+==================================================================================================
+START_ADDR       END_ADDR         PERMS  SIZE_KB    MAPPING_TYPE
+--------------------------------------------------------------------------------------------------
+0000561339c6c000 0000561339c6d000 r--p   4          /home/hashir/os-kernel-project/tests/mem_guard_test
+0000561339c6d000 0000561339c6e000 r-xp   4          /home/hashir/os-kernel-project/tests/mem_guard_test
+0000561339c6e000 0000561339c6f000 r--p   4          /home/hashir/os-kernel-project/tests/mem_guard_test
+0000561339c6f000 0000561339c70000 r--p   4          /home/hashir/os-kernel-project/tests/mem_guard_test
+0000561339c70000 0000561339c71000 rw-p   4          /home/hashir/os-kernel-project/tests/mem_guard_test
+000056134ff02000 000056134ff23000 rw-p   132        [heap]
+00007fb2b5e00000 00007fb2b5e28000 r--p   160        /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b5e28000 00007fb2b5fbd000 r-xp   1620       /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b5fbd000 00007fb2b6015000 r--p   352        /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b6015000 00007fb2b6016000 ---p   4          /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b6016000 00007fb2b601a000 r--p   16         /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b601a000 00007fb2b601c000 rw-p   8          /usr/lib/x86_64-linux-gnu/libc.so.6
+00007fb2b601c000 00007fb2b6029000 rw-p   52         [anon]
+[PASS] /proc/memmap_g242729 reports start/end addresses, rwxp perms, and mapping types
+[PASS] Access restriction: non-root reading PID 1 memory map denied (-EACCES)
+
+--- [B] Testing Runtime Memory Limit Validation ---
+[PASS] Invalid PID (1) rejected for set_mem (-EINVAL)
+[PASS] Negative memory limit rejected (-EINVAL)
+[PASS] Out-of-range memory limit (>4096 MB) rejected (-EINVAL)
+
+--- [C1] Controlled Memory Breach: Mode 0 (ALERT_ONLY, limit=24 MB, alloc=40 MB) ---
+[PASS] Runtime limit changed 64 MB -> 24 MB (ALERT_ONLY)
+[PASS] Mode 0 (ALERT_ONLY): process completed cleanly while MEM_BREACH warning logged
+
+--- [C2] Controlled Memory Breach: Mode 1 (PAUSE / SIGSTOP, limit=24 MB, alloc=40 MB) ---
+  Child PID 1635 status: stopped=1 sig=19
+[PASS] Mode 1 (PAUSE): registered test process paused cleanly via SIGSTOP
+
+--- [C3] Controlled Memory Breach: Mode 2 (TERMINATE / SIGKILL, limit=24 MB, alloc=40 MB) ---
+  Child PID 1636 status: signaled=1 sig=9
+[PASS] Mode 2 (TERMINATE): registered test process cleanly terminated via SIGKILL
+
+--- [D] Recent Events in /proc/kernel_alerts ---
+====================================================================================================
+HashirOS Kernel Security & Resource Alerts (/proc/kernel_alerts) | G=242729 | Total=19 (Cap=128)
+====================================================================================================
+TIMESTAMP    PID      CATEGORY         OBSERVED             THRESHOLD          ACTION            
+----------------------------------------------------------------------------------------------------
+   361.300   1605     GUARD_REG        fork_blk=1 wd=0      mem=0 MB           ALERT_ONLY        
+   361.303   1605     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.304   1605     GUARD_UNREG      removed              -                  UNREGISTERED      
+   361.305   1608     GUARD_REG        fork_blk=0 wd=3      mem=0 MB           ALERT_ONLY        
+   361.310   1608     WATCHDOG_RATE    4 forks/5s           3 forks/5s         BLOCKED           
+   361.310   1608     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.310   1608     FORK_BLOCK       fork() attempted     fork_block=1       BLOCKED (-EPERM)  
+   361.311   1612     GUARD_REG        fork_blk=0 wd=2      mem=0 MB           TERMINATE         
+   361.336   1612     WATCHDOG_RATE    3 forks/5s           2 forks/5s         TERMINATED        
+   371.311   1626     MEM_THRESHOLD    97 MB (99712 KB)     96 MB              KERN_WARNING      
+   371.364   1626     MEM_THRESHOLD    129 MB (132480 KB)   96 MB              KERN_WARNING      
+   371.468   1634     GUARD_REG        fork_blk=0 wd=0      mem=64 MB          ALERT_ONLY        
+   371.468   1634     LIMIT_CHANGE     runtime update       24 MB              ALERT_ONLY        
+   371.668   1634     MEM_BREACH       40 MB (41216 KB)     24 MB              ALERT_ONLY        
+   372.746   1635     GUARD_REG        fork_blk=0 wd=0      mem=24 MB          PAUSE             
+   372.892   1635     MEM_BREACH       40 MB (41216 KB)     24 MB              PAUSED (SIGSTOP)  
+   372.893   1635     GUARD_UNREG      removed              -                  UNREGISTERED      
+   372.907   1636     GUARD_REG        fork_blk=0 wd=0      mem=24 MB          TERMINATE         
+   373.096   1636     MEM_BREACH       40 MB (41216 KB)     24 MB              TERMINATED (SIGKILL)
+====================================================================================================
+[PASS] /proc/kernel_alerts captured LIMIT_CHANGE and MEM_BREACH events
+
+==================================================================================
+Memory Map & Breach Protection Summary: 11 PASSED, 0 FAILED
+==================================================================================
+Result  : PASS
+
+=== TEST 8: Character Device Driver & Concurrent Mutex Test (Area 4) ===
+Command : ./tests/devtest
+--- Actual Output ---
+========================================================================
+HashirOS Character Device Driver Test Suite | /dev/group242729 | Buf=2048 B
+========================================================================
+
+[PASS] Opened /dev/group242729 successfully
+[PASS] IOCTL GROUP_IOC_CLEAR succeeded
+  Byte count after CLEAR: 0
+[PASS] IOCTL GROUP_IOC_GET_COUNT returned 0 after clear
+[PASS] Wrote test string to /dev/group242729
+  Byte count after write: 45 (expected 45)
+[PASS] IOCTL GROUP_IOC_GET_COUNT matches written byte count
+  Read back (45 bytes): "Hello HashirOS G=242729 from M Hashir Hameed!"
+[PASS] Read back exact written payload cleanly
+  Write of 2176 bytes capped at: 2048 bytes (capacity=2048)
+[PASS] Buffer write strictly capped at 2048 bytes (2 KB)
+  Write when full -> ret=-1, errno=28 (No space left on device)
+[PASS] Writing past 2048-byte capacity returns -ENOSPC
+
+--- Concurrent Multi-Process Write Test (Mutex Synchronization) ---
+  Expected bytes=1280 | Actual count=1280 | Read=1280
+  Process 1 records=40 | Process 2 records=40 | Corrupted records=0
+[PASS] Two concurrent writers produced 0 corrupted records (mutex verified)
+
+--- Bonus Driver Statistics (/proc/group242729_stats) ---
+==================================================================
+HashirOS Character Device Stats | /dev/group242729 (G=242729)
+==================================================================
+  Major / Minor        : 239 / 0
+  Buffer Capacity      : 2048 bytes (2 KB, 1 page=4096 B mmap)
+  Current Valid Bytes  : 1280 bytes
+  Open Count           : 4
+  Total Bytes Read     : 1325
+  Total Bytes Written  : 3373
+  Buffer Clear Count   : 3
+  Blocking Read Mode   : disabled
+  Active Waiters       : 0
+  Blocking Waits/Wakes : 0 / 0
+  Active / Total mmaps : 0 / 0
+==================================================================
+
+========================================================================
+Device Driver Test Summary: 9 PASSED, 0 FAILED
+========================================================================
+Result  : PASS
+
+=== TEST 9: Character Device Blocking Read & Wait Queue Test (Area 4A) ===
+Command : ./tests/dev_blocking_test
+--- Actual Output ---
+==================================================================================
+HashirOS Character Device Blocking Read & Wait Queue Test | /dev/group242729
+==================================================================================
+
+[PASS] Enabled wait-queue blocking read mode via GROUP_IOC_SET_BLOCKING(1)
+[PASS] Cleared buffer to empty state
+  O_NONBLOCK read on empty buffer -> ret=-1 errno=11 (Resource temporarily unavailable)
+[PASS] O_NONBLOCK read on empty buffer returns -EAGAIN
+  [Writer PID 1640] Writing payload after 400 ms delay...
+[PASS] Blocking reader slept on wait_queue and woke immediately upon write
+[PASS] Sleeping blocking reader cleanly interrupted by signal (-EINTR)
+
+==================================================================================
+Blocking Read Test Summary: 5 PASSED, 0 FAILED
+==================================================================================
+Result  : PASS
+
+=== TEST 10: Zero-Copy mmap Validation & read/write vs mmap Benchmark (Area 4B & 4C) ===
+Command : ./tests/dev_mmap_bench
+--- Actual Output ---
+==================================================================================
+HashirOS Zero-Copy mmap Validation & Performance Benchmark | /dev/group242729
+==================================================================================
+
+[PASS] Oversized mmap (2*PAGE_SIZE) strictly rejected (-EINVAL)
+[PASS] Non-zero offset mmap strictly rejected (-EINVAL)
+[PASS] PROT_WRITE mmap on O_RDONLY fd strictly rejected (-EACCES)
+[PASS] Mapped single PAGE_SIZE kernel buffer cleanly via mmap()
+[PASS] Coherence: write() syscall payload immediately visible in mmap region
+[PASS] Coherence: direct mmap() write immediately readable via read() syscall
+
+--- Performance Benchmark: 50000 round-trip ops x 2048 bytes (195.31 MB each) ---
+METHOD                 OPS(R+W)     TOTAL_MB     ELAPSED(ms)    THROUGHPUT(MB/s) AVG_LAT(ns/op)
+------------------------------------------------------------------------------------------
+read()/write() syscall 100000       195.31       579.50         337.04           5795.0        
+Zero-Copy mmap()       100000       195.31       9.38           20829.19         93.8          
+------------------------------------------------------------------------------------------
+Speedup (mmap vs read/write): 61.80x
+Note: read()/write() incurs Ring 3->0 syscall transitions, kernel mutex locking, and
+      copy_from_user/copy_to_user; mmap() maps the shared page directly into user VA
+      space without per-transfer syscalls (requiring explicit userspace synchronization).
+[PASS] Unmapped mmap region and closed /dev/group242729 cleanly
+
+==================================================================================
+mmap Validation & Benchmark Summary: 7 PASSED, 0 FAILED
+==================================================================================
+Result  : PASS
+
+=== TEST 11: Module Unload & Registry Cleanup Verification ===
+Command : sudo rmmod group_dev memstat schedinfo && ./tests/syscall_test | grep -E 'Module|Mask'
+--- Actual Output ---
+  Scheduler Module     : NOT LOADED
+  Memory Module        : NOT LOADED
+  Device Driver Module : NOT LOADED
+  Module Status Mask   : 0x0
+Result  : PASS
+
+=== Reloading All 3 Modules for KernelPulse GUI ===
+group_dev              16384  0
+memstat                16384  0
+schedinfo              12288  0
